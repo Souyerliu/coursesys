@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coursesys.mapper.StudentProfileMapper">
+
+    <select id="selectByUserId" resultType="com.example.coursesys.entity.StudentProfile">
+        SELECT id, user_id, student_no, name, grade_year, college, major, created_at, updated_at
+        FROM student_profile
+        WHERE user_id = #{userId}
+    </select>
+
+    <select id="selectByStudentNo" resultType="com.example.coursesys.entity.StudentProfile">
+        SELECT id, user_id, student_no, name, grade_year, college, major, created_at, updated_at
+        FROM student_profile
+        WHERE student_no = #{studentNo}
+    </select>
+
+</mapper>
