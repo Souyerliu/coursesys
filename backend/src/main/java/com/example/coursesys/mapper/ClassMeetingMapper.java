@@ -12,4 +12,11 @@ public interface ClassMeetingMapper {
     int upsertBatch(@Param("list") List<ClassMeeting> list);
 
     List<ClassMeeting> selectByClassId(@Param("classId") Long classId);
+
+    List<ClassMeeting> selectByStudentActiveEnrollments(@Param("studentId") Long studentId);
+
+    List<ClassMeeting> selectByStudentActiveBids(@Param("roundId") Long roundId,
+                                                 @Param("studentId") Long studentId);
+
+    List<ClassMeeting> selectAll();
 }

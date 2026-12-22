@@ -10,4 +10,8 @@ import java.util.List;
 public interface CourseMapper {
 
     int upsertBatch(@Param("list") List<Course> list);
+
+    long countAll();
+
+    Course selectByKch(@Param("kch") String kch);
 }

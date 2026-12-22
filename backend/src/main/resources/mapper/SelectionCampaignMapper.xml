@@ -10,4 +10,11 @@
         LIMIT 1
     </select>
 
+    <update id="updateStateAndCurrentRound">
+        UPDATE selection_campaign
+        SET state = #{state},
+            current_round = #{currentRound}
+        WHERE id = #{id}
+    </update>
+
 </mapper>

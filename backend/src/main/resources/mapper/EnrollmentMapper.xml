@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coursesys.mapper.EnrollmentMapper">
+
+    <sql id="baseColumns">
+        id, student_id, class_id, course_code, round_id, source, status, active_flag,
+        withdrawal_mode, withdrawn_at, release_batch_id, created_at, updated_at
+    </sql>
+
+    <insert id="insert" parameterType="com.example.coursesys.entity.Enrollment"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO enrollment (student_id, class_id, course_code, round_id, source, status)
+        VALUES (#{studentId}, #{classId}, #{courseCode}, #{roundId}, #{source}, #{status})
+    </insert>
+
+    <select id="selectById" resultType="com.example.coursesys.entity.Enrollment">
+        SELECT <include refid="baseColumns"/>
+        FROM enrollment
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectActiveByStudentAndClass"
+            resultType="com.example.coursesys.entity.Enrollment">
+        SELECT <include refid="baseColumns"/>
+        FROM enrollment
+        WHERE student_id = #{studentId}
+          AND class_id = #{classId}
+          AND status = 'CONFIRMED'
+        LIMIT 1
+    </select>
+
+    <select id="selectActiveByStudentAndCourse"
+            resultType="com.example.coursesys.entity.Enrollment">
+        SELECT <include refid="baseColumns"/>
+        FROM enrollment
+        WHERE student_id = #{studentId}
+          AND course_code = #{courseCode}
+          AND status = 'CONFIRMED'
+        LIMIT 1
+    </select>
+
+    <select id="selectByStudent" resultType="com.example.coursesys.entity.Enrollment">
+        SELECT <include refid="baseColumns"/>
+        FROM enrollment
+        WHERE student_id = #{studentId}
+        ORDER BY id DESC
+    </select>
+
+    <select id="selectAllActive" resultType="com.example.coursesys.entity.Enrollment">
+        SELECT <include refid="baseColumns"/>
+        FROM enrollment
+        WHERE status = 'CONFIRMED'
+    </select>
+
+    <select id="countVisibleConfirmed" resultType="long">
+        SELECT COUNT(*)
+        FROM enrollment e
+        JOIN selection_round r ON r.id = e.round_id
+        WHERE e.student_id = #{studentId}
+          AND e.status = 'CONFIRMED'
+          AND (e.source = 'FCFS' OR r.state = 'PUBLISHED')
+    </select>
+
+    <update id="updateWithdrawnImmediate">
+        UPDATE enrollment
+        SET status = 'WITHDRAWN',
+            withdrawal_mode = 'IMMEDIATE',
+            withdrawn_at = #{withdrawnAt}
+        WHERE id = #{id}
+          AND status = 'CONFIRMED'
+    </update>
+
+    <update id="updateWithdrawnPending">
+        UPDATE enrollment
+        SET status = 'WITHDRAWN',
+            withdrawal_mode = 'PENDING',
+            withdrawn_at = #{withdrawnAt}
+        WHERE id = #{id}
+          AND status = 'CONFIRMED'
+    </update>
+
+    <update id="assignReleaseBatch">
+        UPDATE enrollment
+        SET release_batch_id = #{batchId}
+        WHERE status = 'WITHDRAWN'
+          AND withdrawal_mode = 'PENDING'
+          AND release_batch_id IS NULL
+    </update>
+
+</mapper>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coursesys.mapper.StudentRoundAccountMapper">
+
+    <select id="selectByRoundAndStudent"
+            resultType="com.example.coursesys.entity.StudentRoundAccount">
+        SELECT id, round_id, student_id, total_points, used_points, created_at, updated_at
+        FROM student_round_account
+        WHERE round_id = #{roundId}
+          AND student_id = #{studentId}
+    </select>
+
+    <insert id="insertForAllStudents">
+        INSERT INTO student_round_account (round_id, student_id, total_points, used_points)
+        SELECT #{roundId}, sp.id, #{totalPoints}, 0
+        FROM student_profile sp
+    </insert>
+
+    <update id="adjustUsedPoints">
+        UPDATE student_round_account
+        SET used_points = used_points + #{delta}
+        WHERE round_id = #{roundId}
+          AND student_id = #{studentId}
+          AND used_points + #{delta} &gt;= 0
+          AND used_points + #{delta} &lt;= total_points
+    </update>
+
+</mapper>

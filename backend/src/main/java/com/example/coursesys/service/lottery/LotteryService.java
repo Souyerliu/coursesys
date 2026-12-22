@@ -5,7 +5,8 @@ package com.example.coursesys.service.lottery;
  *
  * <p>结算规则：按教学班分别处理 ACTIVE 志愿；{@code available = capacity - enrolled_count -
  * pending_release_count}，{@code k = min(available, activeBidCount)}；若需要淘汰，则对每个志愿
- * 计算权重 {@code w = points} 与 {@code key = -ln(u) / w}（{@code u ∈ (0,1)}），按 key 从大到小取前 k 名。
+ * 计算权重 {@code w = points} 与 {@code key = -ln(u) / w}（{@code u ∈ (0,1)}），按 key 从小到大取前 k 名。
+ * 这等价于 Efraimidis-Spirakis 算法用 {@code u^(1/w)} 从大到小排序，意愿值越高越容易中签。
  * 写入 {@code weight_snapshot}、{@code result_rank} 与 WON/LOST；中签生成来源为 LOTTERY 的
  * CONFIRMED 选课并累加 {@code enrolled_count}，落选返还本轮意愿值；全过程不跨轮结转意愿值。</p>
  *

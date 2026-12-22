@@ -35,4 +35,36 @@
         ORDER BY seq ASC, id ASC
     </select>
 
+    <sql id="baseColumns">
+        cm.id, cm.class_id, cm.seq, cm.weekday, cm.week_mask, cm.period_mask, cm.week_text,
+        cm.period_text, cm.time_text, cm.location
+    </sql>
+
+    <select id="selectByStudentActiveEnrollments"
+            resultType="com.example.coursesys.entity.ClassMeeting">
+        SELECT <include refid="baseColumns"/>
+        FROM class_meeting cm
+        JOIN enrollment e ON e.class_id = cm.class_id
+        WHERE e.student_id = #{studentId}
+          AND e.status = 'CONFIRMED'
+        ORDER BY cm.class_id, cm.seq, cm.id
+    </select>
+
+    <select id="selectByStudentActiveBids"
+            resultType="com.example.coursesys.entity.ClassMeeting">
+        SELECT <include refid="baseColumns"/>
+        FROM class_meeting cm
+        JOIN bid b ON b.class_id = cm.class_id
+        WHERE b.round_id = #{roundId}
+          AND b.student_id = #{studentId}
+          AND b.status = 'ACTIVE'
+        ORDER BY cm.class_id, cm.seq, cm.id
+    </select>
+
+    <select id="selectAll" resultType="com.example.coursesys.entity.ClassMeeting">
+        SELECT <include refid="baseColumns"/>
+        FROM class_meeting cm
+        ORDER BY cm.class_id, cm.seq, cm.id
+    </select>
+
 </mapper>

@@ -19,4 +19,14 @@
             kzmc = VALUES(kzmc)
     </insert>
 
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM course
+    </select>
+
+    <select id="selectByKch" resultType="com.example.coursesys.entity.Course">
+        SELECT kch, kcmc, kkxy, xf, rwzxs, xn, kcxzmc, kzmc, created_at, updated_at
+        FROM course
+        WHERE kch = #{kch}
+    </select>
+
 </mapper>
