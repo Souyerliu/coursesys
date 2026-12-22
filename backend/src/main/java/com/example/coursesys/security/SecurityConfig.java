@@ -4,6 +4,7 @@ import com.example.coursesys.common.api.ErrorCode;
 import com.example.coursesys.common.util.TraceIdUtil;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -61,6 +62,17 @@ public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    /**
+     * 禁止 Spring Boot 将 JwtAuthenticationFilter 重复注册为全局 Servlet Filter，
+     * 确保其仅在 Spring Security FilterChain 内部执行一次。
+     */
+    @Bean
+    public FilterRegistrationBean<JwtAuthenticationFilter> jwtFilterRegistration(JwtAuthenticationFilter filter) {
+        FilterRegistrationBean<JwtAuthenticationFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
     }
 
     private static void writeErrorResponse(HttpServletResponse response, ErrorCode errorCode) throws IOException {
