@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coursesys.mapper.SelectionRoundMapper">
+
+    <sql id="baseColumns">
+        id, campaign_id, round_no, state, opened_at, closed_at, drawn_at, published_at,
+        created_at, updated_at
+    </sql>
+
+    <select id="selectByCampaignId" resultType="com.example.coursesys.entity.SelectionRound">
+        SELECT <include refid="baseColumns"/>
+        FROM selection_round
+        WHERE campaign_id = #{campaignId}
+        ORDER BY round_no
+    </select>
+
+    <select id="selectByCampaignAndRoundNo" resultType="com.example.coursesys.entity.SelectionRound">
+        SELECT <include refid="baseColumns"/>
+        FROM selection_round
+        WHERE campaign_id = #{campaignId}
+          AND round_no = #{roundNo}
+    </select>
+
+    <select id="selectById" resultType="com.example.coursesys.entity.SelectionRound">
+        SELECT <include refid="baseColumns"/>
+        FROM selection_round
+        WHERE id = #{id}
+    </select>
+
+    <update id="updateStateAndOpenedAt">
+        UPDATE selection_round
+        SET state = #{state},
+            opened_at = #{openedAt}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStateAndClosedAt">
+        UPDATE selection_round
+        SET state = #{state},
+            closed_at = #{closedAt}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStateAndDrawnAt">
+        UPDATE selection_round
+        SET state = #{state},
+            drawn_at = #{drawnAt}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStateAndPublishedAt">
+        UPDATE selection_round
+        SET state = #{state},
+            published_at = #{publishedAt}
+        WHERE id = #{id}
+    </update>
+
+</mapper>

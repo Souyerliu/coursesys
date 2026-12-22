@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coursesys.mapper.TeachingClassMapper">
+
+    <sql id="baseColumns">
+        id, jxbmc, kch, zjs, jszc, jsxx, campus_code, schedule_text, location_text, nj,
+        jxbzc, xkbz, kcxzmc, kzmc, capacity, enrolled_count, pending_release_count,
+        available_count, source_row_id, created_at, updated_at
+    </sql>
+
+    <select id="selectById" resultType="com.example.coursesys.entity.TeachingClass">
+        SELECT <include refid="baseColumns"/>
+        FROM teaching_class
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectAll" resultType="com.example.coursesys.entity.TeachingClass">
+        SELECT <include refid="baseColumns"/>
+        FROM teaching_class
+        ORDER BY id
+    </select>
+
+    <select id="selectWithPendingRelease"
+            resultType="com.example.coursesys.entity.TeachingClass">
+        SELECT id, capacity, enrolled_count, pending_release_count, available_count
+        FROM teaching_class
+        WHERE pending_release_count &gt; 0
+        ORDER BY id
+    </select>
+
+    <update id="incrementEnrolledCount">
+        UPDATE teaching_class
+        SET enrolled_count = enrolled_count + 1
+        WHERE id = #{classId}
+          AND enrolled_count + pending_release_count &lt; capacity
+    </update>
+
+    <update id="incrementEnrolledCountBy">
+        UPDATE teaching_class
+        SET enrolled_count = enrolled_count + #{count}
+        WHERE id = #{classId}
+          AND enrolled_count + pending_release_count + #{count} &lt;= capacity
+    </update>
+
+    <update id="decrementEnrolledCount">
+        UPDATE teaching_class
+        SET enrolled_count = enrolled_count - 1
+        WHERE id = #{classId}
+          AND enrolled_count &gt; 0
+    </update>
+
+    <update id="moveEnrolledToPending">
+        UPDATE teaching_class
+        SET enrolled_count = enrolled_count - 1,
+            pending_release_count = pending_release_count + 1
+        WHERE id = #{classId}
+          AND enrolled_count &gt; 0
+    </update>
+
+    <update id="clearAllPendingRelease">
+        UPDATE teaching_class
+        SET pending_release_count = 0
+        WHERE pending_release_count &gt; 0
+    </update>
+
+</mapper>

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coursesys.mapper.BidMapper">
+
+    <resultMap id="bidViewResultMap" type="com.example.coursesys.dto.response.BidView">
+        <constructor>
+            <arg column="bid_id" javaType="long"/>
+            <arg column="round_no" javaType="int"/>
+            <arg column="class_id" javaType="long"/>
+            <arg column="course_code" javaType="java.lang.String"/>
+            <arg column="course_name" javaType="java.lang.String"/>
+            <arg column="jxbmc" javaType="java.lang.String"/>
+            <arg column="points" javaType="int"/>
+            <arg column="weight_snapshot" javaType="java.lang.Integer"/>
+            <arg column="status" javaType="com.example.coursesys.enums.BidStatus"/>
+            <arg column="result_rank" javaType="java.lang.Integer"/>
+        </constructor>
+    </resultMap>
+
+    <sql id="baseColumns">
+        id, round_id, student_id, class_id, course_code, points, weight_snapshot, status,
+        active_flag, result_rank, withdrawn_at, created_at, updated_at
+    </sql>
+
+    <insert id="insert" parameterType="com.example.coursesys.entity.Bid"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO bid (round_id, student_id, class_id, course_code, points, status)
+        VALUES (#{roundId}, #{studentId}, #{classId}, #{courseCode}, #{points}, #{status})
+    </insert>
+
+    <select id="selectById" resultType="com.example.coursesys.entity.Bid">
+        SELECT <include refid="baseColumns"/>
+        FROM bid
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectActiveClassIdsByRound" resultType="long">
+        SELECT DISTINCT class_id
+        FROM bid
+        WHERE round_id = #{roundId}
+          AND status = 'ACTIVE'
+        ORDER BY class_id
+    </select>
+
+    <select id="selectActiveByRoundAndClass" resultType="com.example.coursesys.entity.Bid">
+        SELECT <include refid="baseColumns"/>
+        FROM bid
+        WHERE round_id = #{roundId}
+          AND class_id = #{classId}
+          AND status = 'ACTIVE'
+        ORDER BY id
+    </select>
+
+    <select id="countActiveByRoundAndStudentAndCourse" resultType="int">
+        SELECT COUNT(*)
+        FROM bid
+        WHERE round_id = #{roundId}
+          AND student_id = #{studentId}
+          AND course_code = #{courseCode}
+          AND status = 'ACTIVE'
+    </select>
+
+    <select id="countActiveByRoundAndStudent" resultType="int">
+        SELECT COUNT(*)
+        FROM bid
+        WHERE round_id = #{roundId}
+          AND student_id = #{studentId}
+          AND status = 'ACTIVE'
+    </select>
+
+    <update id="updatePoints">
+        UPDATE bid
+        SET points = #{points}
+        WHERE id = #{id}
+          AND status = 'ACTIVE'
+    </update>
+
+    <update id="updateResult">
+        UPDATE bid
+        SET weight_snapshot = #{weightSnapshot},
+            result_rank = #{resultRank},
+            status = #{status}
+        WHERE id = #{id}
+          AND status = 'ACTIVE'
+    </update>
+
+    <update id="updateWithdrawn">
+        UPDATE bid
+        SET status = 'WITHDRAWN',
+            withdrawn_at = #{withdrawnAt}
+        WHERE id = #{id}
+          AND status = 'ACTIVE'
+    </update>
+
+    <select id="selectViewsByRoundAndStudent" resultMap="bidViewResultMap">
+        SELECT b.id AS bid_id,
+               r.round_no AS round_no,
+               b.class_id AS class_id,
+               b.course_code AS course_code,
+               c.kcmc AS course_name,
+               tc.jxbmc AS jxbmc,
+               b.points AS points,
+               b.weight_snapshot AS weight_snapshot,
+               b.status AS status,
+               b.result_rank AS result_rank
+        FROM bid b
+        JOIN course c ON c.kch = b.course_code
+        JOIN teaching_class tc ON tc.id = b.class_id
+        JOIN selection_round r ON r.id = b.round_id
+        WHERE b.round_id = #{roundId}
+          AND b.student_id = #{studentId}
+        ORDER BY b.id
+    </select>
+
+</mapper>
