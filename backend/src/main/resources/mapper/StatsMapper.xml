@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coursesys.mapper.StatsMapper">
+
+    <select id="selectOverview" resultType="com.example.coursesys.dto.response.StatsOverviewResponse">
+        SELECT
+            (SELECT COUNT(*) FROM student_profile) AS studentCount,
+            (SELECT COUNT(*) FROM course) AS courseCount,
+            (SELECT COUNT(*) FROM teaching_class) AS classCount,
+            (SELECT COALESCE(SUM(capacity), 0) FROM teaching_class) AS totalCapacity,
+            (SELECT COALESCE(SUM(enrolled_count), 0) FROM teaching_class) AS enrolledCount,
+            (SELECT COALESCE(SUM(pending_release_count), 0) FROM teaching_class) AS pendingReleaseCount,
+            CASE
+                WHEN (SELECT COALESCE(SUM(capacity), 0) FROM teaching_class) = 0 THEN 0
+                ELSE (SELECT COALESCE(SUM(enrolled_count), 0) FROM teaching_class)
+                     / (SELECT COALESCE(SUM(capacity), 0) FROM teaching_class)
+            END AS fillRate
+    </select>
+
+    <select id="selectRoundStats" resultType="com.example.coursesys.dto.response.RoundStatsResponse">
+        SELECT
+            r.round_no AS roundNo,
+            r.state AS state,
+            COUNT(b.id) AS bidCount,
+            COUNT(DISTINCT b.student_id) AS bidStudentCount,
+            SUM(CASE WHEN b.status = 'WON' THEN 1 ELSE 0 END) AS winnerCount,
+            SUM(CASE WHEN b.status = 'LOST' THEN 1 ELSE 0 END) AS loserCount,
+            SUM(CASE WHEN b.status = 'WITHDRAWN' THEN 1 ELSE 0 END) AS withdrawnBidCount,
+            ROUND(AVG(b.points), 2) AS averagePoints
+        FROM selection_round r
+        LEFT JOIN bid b ON b.round_id = r.id
+        GROUP BY r.id, r.round_no, r.state
+        ORDER BY r.round_no
+    </select>
+
+    <select id="selectClassStats" resultType="com.example.coursesys.dto.response.ClassStatsResponse">
+        SELECT
+            tc.id AS classId,
+            tc.jxbmc AS jxbmc,
+            c.kcmc AS courseName,
+            tc.capacity AS capacity,
+            tc.enrolled_count AS enrolledCount,
+            tc.pending_release_count AS pendingReleaseCount,
+            tc.available_count AS availableCount,
+            CASE
+                WHEN tc.capacity = 0 THEN 0
+                ELSE tc.enrolled_count / tc.capacity
+            END AS fillRate,
+            COUNT(b.id) AS bidCount
+        FROM teaching_class tc
+        LEFT JOIN course c ON c.kch = tc.kch
+        LEFT JOIN bid b ON b.class_id = tc.id
+        GROUP BY tc.id, tc.jxbmc, c.kcmc, tc.capacity, tc.enrolled_count,
+                 tc.pending_release_count, tc.available_count
+        <choose>
+            <when test="sort == 'bidCount'">
+                ORDER BY bidCount DESC
+            </when>
+            <otherwise>
+                ORDER BY fillRate DESC
+            </otherwise>
+        </choose>
+        LIMIT #{limit}
+    </select>
+
+</mapper>
