@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coursesys.mapper.AdminActionLogMapper">
+
+    <insert id="insert" parameterType="com.example.coursesys.entity.AdminActionLog" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO admin_action_log (actor_id, action, target_type, target_id, detail_json)
+        VALUES (#{actorId}, #{action}, #{targetType}, #{targetId}, #{detailJson})
+    </insert>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM admin_action_log
+    </select>
+
+    <select id="selectPage" resultType="com.example.coursesys.entity.AdminActionLog">
+        SELECT id, actor_id, action, target_type, target_id, detail_json, created_at
+        FROM admin_action_log
+        ORDER BY id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+</mapper>

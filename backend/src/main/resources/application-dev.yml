@@ -1,0 +1,5 @@
+# 本地开发环境覆盖配置（敏感信息建议通过环境变量 DB_USERNAME / DB_PASSWORD / JWT_SECRET 传入）
+logging:
+  level:
+    com.example.coursesys: INFO
+    com.example.coursesys.mapper: DEBUG
