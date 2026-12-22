@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coursesys.mapper.CourseMapper">
+
+    <insert id="upsertBatch">
+        INSERT INTO course (kch, kcmc, kkxy, xf, rwzxs, xn, kcxzmc, kzmc)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.kch}, #{item.kcmc}, #{item.kkxy}, #{item.xf}, #{item.rwzxs}, #{item.xn}, #{item.kcxzmc}, #{item.kzmc})
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+            kcmc = VALUES(kcmc),
+            kkxy = VALUES(kkxy),
+            xf = VALUES(xf),
+            rwzxs = VALUES(rwzxs),
+            xn = VALUES(xn),
+            kcxzmc = VALUES(kcxzmc),
+            kzmc = VALUES(kzmc)
+    </insert>
+
+</mapper>

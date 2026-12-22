@@ -19,4 +19,20 @@
         LIMIT #{offset}, #{size}
     </select>
 
+    <select id="selectPageWithActor" resultType="com.example.coursesys.mapper.AdminActionLogMapper$AdminLogWithActor">
+        SELECT
+            l.id,
+            l.actor_id AS actorId,
+            COALESCE(u.display_name, u.username, '未知操作人') AS actorName,
+            l.action,
+            l.target_type AS targetType,
+            l.target_id AS targetId,
+            l.detail_json AS detailJson,
+            l.created_at AS createdAt
+        FROM admin_action_log l
+        LEFT JOIN sys_user u ON u.id = l.actor_id
+        ORDER BY l.id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
 </mapper>

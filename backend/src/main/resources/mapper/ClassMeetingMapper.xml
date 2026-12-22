@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coursesys.mapper.ClassMeetingMapper">
+
+    <insert id="upsertBatch">
+        INSERT INTO class_meeting (
+            class_id, seq, weekday, week_mask, period_mask,
+            week_text, period_text, time_text, location, source_row_id, raw_json
+        )
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.classId}, #{item.seq}, #{item.weekday}, #{item.weekMask}, #{item.periodMask},
+                #{item.weekText}, #{item.periodText}, #{item.timeText}, #{item.location}, #{item.sourceRowId}, #{item.rawJson}
+            )
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+            seq = VALUES(seq),
+            week_text = VALUES(week_text),
+            period_text = VALUES(period_text),
+            time_text = VALUES(time_text),
+            location = VALUES(location),
+            source_row_id = VALUES(source_row_id),
+            raw_json = VALUES(raw_json)
+    </insert>
+
+    <select id="selectByClassId" resultType="com.example.coursesys.entity.ClassMeeting">
+        SELECT
+            id, class_id, seq, weekday, week_mask, period_mask,
+            week_text, period_text, time_text, location, source_row_id, raw_json,
+            created_at, updated_at
+        FROM class_meeting
+        WHERE class_id = #{classId}
+        ORDER BY seq ASC, id ASC
+    </select>
+
+</mapper>
