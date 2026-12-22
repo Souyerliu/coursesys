@@ -46,7 +46,7 @@ public class ReleaseServiceImpl implements ReleaseService {
             ReleaseOutcome outcome = transactionTemplate.execute(status -> {
                 SelectionCampaign campaign = stateService.requireCurrentCampaign();
                 SelectionRound round = stateService.requireRound(campaign.getId(), 3);
-                if (campaign.getState() != CampaignState.RUNNING
+                if (!CampaignState.RUNNING.name().equals(campaign.getState())
                         || campaign.getCurrentRound() == null
                         || campaign.getCurrentRound() != 3
                         || round.getState() != RoundState.GRABBING) {

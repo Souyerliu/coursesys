@@ -234,7 +234,7 @@ public class BidServiceImpl implements BidService {
     }
 
     private SelectionRound requireBiddingRound(SelectionCampaign campaign, int roundNo) {
-        if (campaign.getState() != CampaignState.RUNNING
+        if (!CampaignState.RUNNING.name().equals(campaign.getState())
                 || campaign.getCurrentRound() == null
                 || campaign.getCurrentRound() != roundNo) {
             throw new BusinessException(ErrorCode.ROUND_NOT_OPEN);
@@ -248,7 +248,7 @@ public class BidServiceImpl implements BidService {
 
     private SelectionRound requireCurrentBiddingRound(SelectionCampaign campaign, Long roundId) {
         SelectionRound round = stateService.requireRoundById(roundId);
-        if (campaign.getState() != CampaignState.RUNNING
+        if (!CampaignState.RUNNING.name().equals(campaign.getState())
                 || campaign.getCurrentRound() == null
                 || !Objects.equals(campaign.getCurrentRound(), round.getRoundNo())
                 || round.getState() != RoundState.BIDDING) {

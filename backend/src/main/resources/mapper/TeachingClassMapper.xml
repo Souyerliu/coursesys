@@ -3,6 +3,129 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.coursesys.mapper.TeachingClassMapper">
 
+    <insert id="upsertBatch">
+        INSERT INTO teaching_class (
+            jxbmc, kch, zjs, jszc, jsxx, campus_code,
+            schedule_text, location_text, nj, jxbzc, xkbz,
+            kcxzmc, kzmc, capacity, source_row_id, raw_json
+        )
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.jxbmc}, #{item.kch}, #{item.zjs}, #{item.jszc}, #{item.jsxx}, #{item.campusCode},
+                #{item.scheduleText}, #{item.locationText}, #{item.nj}, #{item.jxbzc}, #{item.xkbz},
+                #{item.kcxzmc}, #{item.kzmc}, #{item.capacity}, #{item.sourceRowId}, #{item.rawJson}
+            )
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+            kch = VALUES(kch),
+            zjs = VALUES(zjs),
+            jszc = VALUES(jszc),
+            jsxx = VALUES(jsxx),
+            campus_code = VALUES(campus_code),
+            schedule_text = VALUES(schedule_text),
+            location_text = VALUES(location_text),
+            nj = VALUES(nj),
+            jxbzc = VALUES(jxbzc),
+            xkbz = VALUES(xkbz),
+            kcxzmc = VALUES(kcxzmc),
+            kzmc = VALUES(kzmc),
+            capacity = VALUES(capacity),
+            source_row_id = VALUES(source_row_id),
+            raw_json = VALUES(raw_json)
+    </insert>
+
+    <select id="selectAllIdAndJxbmc" resultType="com.example.coursesys.entity.TeachingClass">
+        SELECT id, jxbmc
+        FROM teaching_class
+    </select>
+
+    <sql id="classFilterWhere">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    tc.kch LIKE CONCAT('%', #{keyword}, '%')
+                    OR c.kcmc LIKE CONCAT('%', #{keyword}, '%')
+                    OR tc.jxbmc LIKE CONCAT('%', #{keyword}, '%')
+                    OR tc.zjs LIKE CONCAT('%', #{keyword}, '%')
+                    OR tc.jsxx LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+            <if test="college != null and college != ''">
+                AND c.kkxy = #{college}
+            </if>
+            <if test="courseType != null and courseType != ''">
+                AND COALESCE(tc.kcxzmc, c.kcxzmc) = #{courseType}
+            </if>
+            <if test="hasSeat != null and hasSeat">
+                AND tc.available_count &gt; 0
+            </if>
+            <if test="isFull != null and isFull">
+                AND tc.available_count = 0
+            </if>
+            <if test="isFull != null and !isFull">
+                AND tc.available_count &gt; 0
+            </if>
+        </where>
+    </sql>
+
+    <select id="countClasses" resultType="long">
+        SELECT COUNT(*)
+        FROM teaching_class tc
+        INNER JOIN course c ON c.kch = tc.kch
+        <include refid="classFilterWhere"/>
+    </select>
+
+    <select id="selectClassPage" resultType="com.example.coursesys.dto.response.TeachingClassSummaryResponse">
+        SELECT
+            tc.id,
+            tc.jxbmc,
+            tc.kch AS courseCode,
+            c.kcmc AS courseName,
+            tc.zjs AS teacher,
+            tc.jsxx AS teachingTeam,
+            c.kkxy AS college,
+            c.xf AS credits,
+            COALESCE(tc.kcxzmc, c.kcxzmc) AS courseType,
+            tc.capacity,
+            tc.enrolled_count AS enrolledCount,
+            tc.pending_release_count AS pendingReleaseCount,
+            tc.available_count AS availableCount,
+            tc.schedule_text AS scheduleText,
+            tc.location_text AS locationText,
+            tc.jxbzc AS restrictionText,
+            tc.nj AS gradeText
+        FROM teaching_class tc
+        INNER JOIN course c ON c.kch = tc.kch
+        <include refid="classFilterWhere"/>
+        ORDER BY tc.id ASC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="selectClassSummaryById" resultType="com.example.coursesys.dto.response.TeachingClassSummaryResponse">
+        SELECT
+            tc.id,
+            tc.jxbmc,
+            tc.kch AS courseCode,
+            c.kcmc AS courseName,
+            tc.zjs AS teacher,
+            tc.jsxx AS teachingTeam,
+            c.kkxy AS college,
+            c.xf AS credits,
+            COALESCE(tc.kcxzmc, c.kcxzmc) AS courseType,
+            tc.capacity,
+            tc.enrolled_count AS enrolledCount,
+            tc.pending_release_count AS pendingReleaseCount,
+            tc.available_count AS availableCount,
+            tc.schedule_text AS scheduleText,
+            tc.location_text AS locationText,
+            tc.jxbzc AS restrictionText,
+            tc.nj AS gradeText
+        FROM teaching_class tc
+        INNER JOIN course c ON c.kch = tc.kch
+        WHERE tc.id = #{classId}
+    </select>
+
     <sql id="baseColumns">
         id, jxbmc, kch, zjs, jszc, jsxx, campus_code, schedule_text, location_text, nj,
         jxbzc, xkbz, kcxzmc, kzmc, capacity, enrolled_count, pending_release_count,

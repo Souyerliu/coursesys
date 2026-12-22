@@ -13,7 +13,6 @@ import com.example.coursesys.dto.response.EnrollmentWithdrawResponse;
 import com.example.coursesys.dto.response.GrabResponse;
 import com.example.coursesys.dto.response.ScheduleItemView;
 import com.example.coursesys.dto.response.SelectionOverviewResponse;
-import com.example.coursesys.entity.TeachingClass;
 import com.example.coursesys.security.LoginUser;
 import com.example.coursesys.service.concurrency.EnrollmentService;
 import com.example.coursesys.service.concurrency.GrabService;
@@ -41,16 +40,6 @@ public class StudentSelectionController {
     public ApiResponse<SelectionOverviewResponse> select(
             @AuthenticationPrincipal LoginUser loginUser) {
         return ApiResponse.ok(selectionQueryService.select(studentId(loginUser)));
-    }
-
-    @GetMapping("/classes")
-    public ApiResponse<List<TeachingClass>> getClasses() {
-        return ApiResponse.ok(selectionQueryService.getClasses());
-    }
-
-    @GetMapping("/classes/{classId}")
-    public ApiResponse<TeachingClass> getClass(@PathVariable long classId) {
-        return ApiResponse.ok(selectionQueryService.getClassById(classId));
     }
 
     @GetMapping("/bids")

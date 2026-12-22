@@ -9,6 +9,8 @@ import java.util.List;
 @Mapper
 public interface ClassMeetingMapper {
 
+    int upsertBatch(@Param("list") List<ClassMeeting> list);
+
     List<ClassMeeting> selectByClassId(@Param("classId") Long classId);
 
     List<ClassMeeting> selectByStudentActiveEnrollments(@Param("studentId") Long studentId);

@@ -62,7 +62,7 @@ public class RoundServiceImpl implements RoundService {
 
                     SelectionRound round = findRound(rounds, roundNo);
                     campaignMapper.updateStateAndCurrentRound(campaign.getId(),
-                            next.campaignState(), roundNo);
+                            next.campaignState().name(), roundNo);
 
                     if (roundNo == 1 || roundNo == 2) {
                         int totalPoints = campaign.getWishPoints() == null
@@ -106,7 +106,7 @@ public class RoundServiceImpl implements RoundService {
                     roundMapper.updateStateAndClosedAt(round.getId(),
                             next.roundState(roundNo), LocalDateTime.now());
                     campaignMapper.updateStateAndCurrentRound(campaign.getId(),
-                            next.campaignState(), campaign.getCurrentRound());
+                            next.campaignState().name(), campaign.getCurrentRound());
 
                     recordAudit(operatorId, "CLOSE_ROUND", roundNo,
                             detail(roundNo, next.roundState(roundNo), next.campaignState()));
@@ -134,7 +134,7 @@ public class RoundServiceImpl implements RoundService {
                     roundMapper.updateStateAndPublishedAt(round.getId(),
                             next.roundState(roundNo), LocalDateTime.now());
                     campaignMapper.updateStateAndCurrentRound(campaign.getId(),
-                            next.campaignState(), campaign.getCurrentRound());
+                            next.campaignState().name(), campaign.getCurrentRound());
 
                     recordAudit(operatorId, "PUBLISH_ROUND", roundNo,
                             detail(roundNo, next.roundState(roundNo), next.campaignState()));
@@ -181,7 +181,7 @@ public class RoundServiceImpl implements RoundService {
 
     private RoundStateMachine.State toState(SelectionCampaign campaign,
                                             List<SelectionRound> rounds) {
-        return new RoundStateMachine.State(campaign.getState(),
+        return new RoundStateMachine.State(CampaignState.valueOf(campaign.getState()),
                 roundState(rounds, 1),
                 roundState(rounds, 2),
                 roundState(rounds, 3));

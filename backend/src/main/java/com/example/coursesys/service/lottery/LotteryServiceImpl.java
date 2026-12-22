@@ -47,7 +47,7 @@ public class LotteryServiceImpl implements LotteryService {
         }
         SelectionCampaign campaign = stateService.requireCurrentCampaign();
         SelectionRound round = stateService.requireRound(campaign.getId(), roundNo);
-        if (campaign.getState() != CampaignState.RUNNING
+        if (!CampaignState.RUNNING.name().equals(campaign.getState())
                 || round.getState() != RoundState.CLOSED) {
             throw new BusinessException(ErrorCode.ROUND_STATE_CONFLICT,
                     "只有活动进行中且轮次为 CLOSED 时才能抽签");

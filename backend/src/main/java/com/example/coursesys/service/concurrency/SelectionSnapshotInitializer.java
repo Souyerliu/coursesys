@@ -34,7 +34,7 @@ public class SelectionSnapshotInitializer implements ApplicationRunner {
                     return;
                 }
                 SelectionCampaign campaign = stateService.requireCurrentCampaign();
-                if (campaign.getState() != CampaignState.RUNNING
+                if (!CampaignState.RUNNING.name().equals(campaign.getState())
                         || campaign.getCurrentRound() == null
                         || campaign.getCurrentRound() != 3) {
                     return;

@@ -1,28 +1,24 @@
 package com.example.coursesys.service.selection;
 
-import com.example.coursesys.common.api.ErrorCode;
-import com.example.coursesys.common.exception.BusinessException;
 import com.example.coursesys.concurrency.PhaseGuard;
 import com.example.coursesys.dto.response.SelectionOverviewResponse;
 import com.example.coursesys.entity.SelectionCampaign;
 import com.example.coursesys.entity.SelectionRound;
 import com.example.coursesys.entity.StudentRoundAccount;
-import com.example.coursesys.entity.TeachingClass;
+import com.example.coursesys.enums.CampaignState;
 import com.example.coursesys.enums.RoundState;
 import com.example.coursesys.mapper.BidMapper;
 import com.example.coursesys.mapper.EnrollmentMapper;
 import com.example.coursesys.mapper.StudentRoundAccountMapper;
-import com.example.coursesys.mapper.TeachingClassMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
-import java.util.List;
 
 /**
- * 学生选课页所需的当前活动、轮次、意愿值总览与教学班只读查询。
+ * 学生选课页所需的当前活动、轮次与意愿值总览。
  */
 @Service
 @RequiredArgsConstructor
@@ -35,7 +31,6 @@ public class SelectionQueryServiceImpl implements SelectionQueryService {
     private final StudentRoundAccountMapper accountMapper;
     private final BidMapper bidMapper;
     private final EnrollmentMapper enrollmentMapper;
-    private final TeachingClassMapper teachingClassMapper;
 
     @Override
     public SelectionOverviewResponse select(long studentId) {
@@ -64,7 +59,7 @@ public class SelectionQueryServiceImpl implements SelectionQueryService {
             long confirmedCourseCount = enrollmentMapper.countVisibleConfirmed(studentId);
             return new SelectionOverviewResponse(
                     new SelectionOverviewResponse.CampaignInfo(campaign.getId(), campaign.getName(),
-                            campaign.getTerm(), campaign.getState()),
+                            campaign.getTerm(), CampaignState.valueOf(campaign.getState())),
                     new SelectionOverviewResponse.RoundInfo(round.getRoundNo(), round.getState(),
                             toOffset(round.getOpenedAt()), toOffset(round.getClosedAt()),
                             toOffset(round.getDrawnAt()), toOffset(round.getPublishedAt())),
@@ -73,20 +68,6 @@ public class SelectionQueryServiceImpl implements SelectionQueryService {
                     confirmedCourseCount,
                     OffsetDateTime.now(ZONE));
         });
-    }
-
-    @Override
-    public List<TeachingClass> getClasses() {
-        return teachingClassMapper.selectAll();
-    }
-
-    @Override
-    public TeachingClass getClassById(long classId) {
-        TeachingClass teachingClass = teachingClassMapper.selectById(classId);
-        if (teachingClass == null) {
-            throw new BusinessException(ErrorCode.NOT_FOUND, "教学班不存在");
-        }
-        return teachingClass;
     }
 
     private static OffsetDateTime toOffset(LocalDateTime time) {

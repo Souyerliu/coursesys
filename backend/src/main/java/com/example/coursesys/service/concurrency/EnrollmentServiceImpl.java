@@ -123,7 +123,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         }
 
         SelectionCampaign campaign = stateService.requireCurrentCampaign();
-        if (campaign.getState() != CampaignState.RUNNING
+        if (!CampaignState.RUNNING.name().equals(campaign.getState())
                 || campaign.getCurrentRound() == null) {
             throw new BusinessException(ErrorCode.ROUND_NOT_OPEN, "当前活动不允许退课");
         }
