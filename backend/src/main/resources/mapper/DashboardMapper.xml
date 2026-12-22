@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.coursesys.mapper.DashboardMapper">
+
+    <select id="selectCampaign" resultType="com.example.coursesys.dto.response.DashboardResponse$CampaignInfo">
+        SELECT id, name, term, state, current_round AS currentRound
+        FROM selection_campaign
+        ORDER BY id
+        LIMIT 1
+    </select>
+
+    <select id="selectRounds" resultType="com.example.coursesys.dto.response.DashboardResponse$RoundInfo">
+        SELECT round_no AS roundNo, state
+        FROM selection_round
+        WHERE campaign_id = #{campaignId}
+        ORDER BY round_no
+    </select>
+
+    <select id="selectSummary" resultType="com.example.coursesys.dto.response.DashboardResponse$Summary">
+        SELECT
+            (SELECT COUNT(*) FROM student_profile) AS studentCount,
+            (SELECT COUNT(*) FROM course) AS courseCount,
+            (SELECT COUNT(*) FROM teaching_class) AS classCount,
+            (SELECT COUNT(*) FROM class_meeting) AS meetingCount,
+            (SELECT COALESCE(SUM(capacity), 0) FROM teaching_class) AS totalCapacity,
+            (SELECT COALESCE(SUM(enrolled_count), 0) FROM teaching_class) AS enrolledCount,
+            (SELECT COALESCE(SUM(pending_release_count), 0) FROM teaching_class) AS pendingReleaseCount
+    </select>
+
+    <select id="selectPendingReleaseTotal" resultType="java.lang.Long">
+        SELECT COALESCE(SUM(pending_release_count), 0) FROM teaching_class
+    </select>
+
+</mapper>

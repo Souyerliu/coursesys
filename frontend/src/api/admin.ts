@@ -71,6 +71,21 @@ export interface PageResult<T> {
   size: number
 }
 
+export interface AdminClassItem {
+  id: number
+  jxbmc: string
+  courseCode: string
+  courseName: string
+  teacher: string
+  college?: string
+  capacity: number
+  enrolledCount: number
+  pendingReleaseCount: number
+  availableCount: number
+  scheduleText?: string
+  locationText?: string
+}
+
 export function getDashboard(): Promise<AdminDashboardData> {
   return http.get('/admin/dashboard') as unknown as Promise<AdminDashboardData>
 }
@@ -93,6 +108,24 @@ export function publishRound(roundNo: number) {
 
 export function releasePending() {
   return http.post('/admin/rounds/3/release-pending')
+}
+
+export function getAdminClasses(params?: {
+  keyword?: string
+  college?: string
+  hasSeat?: boolean
+  page?: number
+  size?: number
+}): Promise<PageResult<AdminClassItem>> {
+  return http.get('/admin/classes', { params }) as unknown as Promise<PageResult<AdminClassItem>>
+}
+
+export function importCourses(file: File) {
+  const formData = new FormData()
+  formData.append('file', file)
+  return http.post('/admin/import/courses', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
 }
 
 export function getStatsOverview(): Promise<StatsOverview> {

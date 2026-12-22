@@ -21,8 +21,8 @@
       </el-col>
       <el-col :span="6">
         <el-card>
-          <div class="stat-label">教学班数</div>
-          <div class="stat-value">{{ overview?.classCount ?? '-' }}</div>
+          <div class="stat-label">满员教学班数</div>
+          <div class="stat-value">{{ fullClassCount ?? '-' }}</div>
         </el-card>
       </el-col>
     </el-row>
@@ -45,7 +45,26 @@
           <template #default="{ row }">{{ Math.round((row.fillRate ?? 0) * 100) }}%</template>
         </el-table-column>
         <el-table-column prop="bidCount" label="报名志愿数" width="110" />
+        <el-table-column prop="winnerCount" label="中签数" width="100">
+          <template #default="{ row }">{{ row.winnerCount ?? '-' }}</template>
+        </el-table-column>
       </el-table>
+    </el-card>
+
+    <el-card>
+      <template #header>第三轮放号统计</template>
+      <el-descriptions :column="3" border>
+        <el-descriptions-item label="累计释放名额">
+          {{ releaseStats?.totalReleased ?? '-' }}
+        </el-descriptions-item>
+        <el-descriptions-item label="放号批次">
+          {{ releaseStats?.batchCount ?? '-' }}
+        </el-descriptions-item>
+        <el-descriptions-item label="最近一次释放">
+          {{ releaseStats?.lastReleasedAt ?? '-' }}
+        </el-descriptions-item>
+      </el-descriptions>
+      <div class="hint">放号统计字段由后端放号接口提供，未接入时显示 -。</div>
     </el-card>
   </div>
 </template>
@@ -68,6 +87,12 @@ const overview = ref<StatsOverview | null>(null)
 const roundStats = ref<RoundStats[]>([])
 const classStats = ref<ClassStats[]>([])
 
+const releaseStats = ref<{
+  totalReleased?: number
+  batchCount?: number
+  lastReleasedAt?: string
+} | null>(null)
+
 const roundChartRef = ref<HTMLDivElement | null>(null)
 const classChartRef = ref<HTMLDivElement | null>(null)
 let roundChart: echarts.ECharts | null = null
@@ -76,6 +101,10 @@ let classChart: echarts.ECharts | null = null
 const fillRatePercent = computed(() => {
   const r = overview.value?.fillRate ?? 0
   return (r * 100).toFixed(1)
+})
+
+const fullClassCount = computed(() => {
+  return classStats.value.filter((c) => c.capacity > 0 && c.availableCount === 0).length
 })
 
 function renderCharts() {
@@ -173,5 +202,10 @@ onUnmounted(() => {
 .chart {
   width: 100%;
   height: 320px;
+}
+.hint {
+  margin-top: 8px;
+  color: #909399;
+  font-size: 12px;
 }
 </style>
