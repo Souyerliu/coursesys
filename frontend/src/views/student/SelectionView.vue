@@ -16,11 +16,24 @@
 
     <el-card class="filter-card">
       <el-form inline>
-        <el-form-item>
+        <el-form-item label="关键词">
           <el-input v-model="query.keyword" placeholder="课程号 / 课程名 / 教师" clearable @keyup.enter="loadClasses" />
+        </el-form-item>
+        <el-form-item label="学院">
+          <el-input v-model="query.college" placeholder="开课学院" clearable />
+        </el-form-item>
+        <el-form-item label="课程性质">
+          <el-select v-model="query.courseType" placeholder="全部" clearable style="width: 160px">
+            <el-option label="必修" value="COMPULSORY" />
+            <el-option label="选修" value="ELECTIVE" />
+          </el-select>
+        </el-form-item>
+        <el-form-item>
+          <el-checkbox v-model="query.hasSeat">只看有余量</el-checkbox>
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="loadClasses">查询</el-button>
+          <el-button @click="resetQuery">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -38,8 +51,9 @@
             {{ row.capacity }} / {{ row.availableCount }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="120" fixed="right">
+        <el-table-column label="操作" width="180" fixed="right">
           <template #default="{ row }">
+            <el-button link type="primary" @click="openDetail(row)">详情</el-button>
             <el-button
               v-if="info?.round.roundNo === 3 && info?.round.state === 'GRABBING'"
               type="danger"
@@ -78,6 +92,34 @@
       :remaining-points="info?.points?.remaining ?? 0"
       @submit="handleBidSubmit"
     />
+
+    <el-drawer v-model="detailVisible" title="教学班详情" size="480px">
+      <div v-loading="detailLoading">
+        <template v-if="detail">
+          <h3>{{ detail.courseName }}（{{ detail.courseCode }}）</h3>
+          <p class="detail-jxbmc">{{ detail.jxbmc }}</p>
+          <el-descriptions :column="1" border size="small">
+            <el-descriptions-item label="教师">{{ detail.teacher || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="开课学院">{{ detail.college || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="学分">{{ detail.credits ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="课程性质">{{ detail.courseType || '-' }}</el-descriptions-item>
+            <el-descriptions-item label="容量 / 已选 / 余量">
+              {{ detail.capacity }} / {{ detail.enrolledCount }} / {{ detail.availableCount }}
+            </el-descriptions-item>
+            <el-descriptions-item label="年级限制">{{ detail.gradeText || '无' }}</el-descriptions-item>
+            <el-descriptions-item label="选课限制">{{ detail.restrictionText || '无' }}</el-descriptions-item>
+          </el-descriptions>
+
+          <h4 class="meeting-title">上课时间片</h4>
+          <el-table :data="detail.meetings" size="small" border>
+            <el-table-column prop="weekdayText" label="星期" width="70" />
+            <el-table-column prop="weekText" label="周次" min-width="90" />
+            <el-table-column prop="periodText" label="节次" min-width="90" />
+            <el-table-column prop="location" label="地点" min-width="120" />
+          </el-table>
+        </template>
+      </div>
+    </el-drawer>
   </div>
 </template>
 
@@ -87,10 +129,12 @@ import { ElMessage } from 'element-plus'
 import {
   getSelectionInfo,
   getClasses,
+  getClassDetail,
   createBid,
   grabClass,
   type StudentSelectionInfo,
   type TeachingClassItem,
+  type TeachingClassDetail,
 } from '@/api/student'
 import BidDialog from '@/components/BidDialog.vue'
 import { ROUND_STATE_TEXT } from '@/utils/constants'
@@ -103,12 +147,19 @@ const grabbingId = ref<number | null>(null)
 
 const query = reactive({
   keyword: '',
+  college: '',
+  courseType: '',
+  hasSeat: false,
   page: 1,
   size: 20,
 })
 
 const bidVisible = ref(false)
 const currentClass = ref<TeachingClassItem | null>(null)
+
+const detailVisible = ref(false)
+const detailLoading = ref(false)
+const detail = ref<TeachingClassDetail | null>(null)
 
 let pollTimer: number | null = null
 
@@ -150,6 +201,9 @@ async function loadClasses() {
   try {
     const res = await getClasses({
       keyword: query.keyword || undefined,
+      college: query.college || undefined,
+      courseType: query.courseType || undefined,
+      hasSeat: query.hasSeat || undefined,
       page: query.page,
       size: query.size,
     })
@@ -160,6 +214,15 @@ async function loadClasses() {
   } finally {
     loading.value = false
   }
+}
+
+function resetQuery() {
+  query.keyword = ''
+  query.college = ''
+  query.courseType = ''
+  query.hasSeat = false
+  query.page = 1
+  loadClasses()
 }
 
 function openBid(row: TeachingClassItem) {
@@ -198,6 +261,19 @@ async function handleGrab(row: TeachingClassItem) {
     await loadClasses()
   } finally {
     grabbingId.value = null
+  }
+}
+
+async function openDetail(row: TeachingClassItem) {
+  detailVisible.value = true
+  detailLoading.value = true
+  detail.value = null
+  try {
+    detail.value = await getClassDetail(row.id)
+  } catch (e: any) {
+    ElMessage.error(e?.message || '加载教学班详情失败')
+  } finally {
+    detailLoading.value = false
   }
 }
 
@@ -262,5 +338,13 @@ onUnmounted(() => {
 .muted {
   color: #c0c4cc;
   font-size: 12px;
+}
+.detail-jxbmc {
+  color: #909399;
+  font-size: 13px;
+  margin-top: 4px;
+}
+.meeting-title {
+  margin: 16px 0 8px;
 }
 </style>
